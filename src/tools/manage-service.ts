@@ -4,30 +4,33 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerManageService(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "manage_service",
-        "Manage systemd services on the VPS (start, stop, restart, status, enable, disable)",
         {
-            service: z
-                .string()
-                .describe("Name of the systemd service (e.g., nginx, docker)"),
-            action: z
-                .enum([
-                    "start",
-                    "stop",
-                    "restart",
-                    "reload",
-                    "status",
-                    "enable",
-                    "disable",
-                    "logs",
-                ])
-                .describe("Action to perform on the service"),
-            log_lines: z
-                .number()
-                .optional()
-                .default(50)
-                .describe("Number of log lines to show (only for 'logs' action)"),
+            description:
+                "Manage systemd services on the VPS (start, stop, restart, status, enable, disable)",
+            inputSchema: {
+                service: z
+                    .string()
+                    .describe("Name of the systemd service (e.g., nginx, docker)"),
+                action: z
+                    .enum([
+                        "start",
+                        "stop",
+                        "restart",
+                        "reload",
+                        "status",
+                        "enable",
+                        "disable",
+                        "logs",
+                    ])
+                    .describe("Action to perform on the service"),
+                log_lines: z
+                    .number()
+                    .optional()
+                    .default(50)
+                    .describe("Number of log lines to show (only for 'logs' action)"),
+            },
         },
         async ({ service, action, log_lines }) => {
             try {

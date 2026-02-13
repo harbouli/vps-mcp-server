@@ -1,57 +1,67 @@
-# VPS MCP Server
+# 🖥️ VPS MCP Server
 
-An MCP (Model Context Protocol) server that lets you control your VPS directly from Claude via SSH.
+An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that gives AI assistants full control over a VPS via SSH. Execute commands, manage files, control services, monitor resources, manage Docker containers, and configure firewalls — all through a secure SSH tunnel.
 
-## Features
+## ✨ Features
 
 | Tool | Description |
 |------|-------------|
 | `run_command` | Execute any shell command on the VPS |
 | `read_file` | Read file contents via SFTP |
-| `write_file` | Create/overwrite files via SFTP |
-| `list_directory` | Browse directories with details |
-| `manage_service` | Start/stop/restart systemd services & view logs |
-| `list_services` | List services by state (running, failed, enabled) |
-| `system_stats` | Monitor CPU, RAM, disk, network, processes |
-| `docker` | Manage Docker containers, images, logs, stats |
-| `firewall` | Manage UFW firewall rules |
+| `write_file` | Create or overwrite files via SFTP |
+| `list_directory` | List directory contents with detailed info |
+| `manage_service` | Start, stop, restart, reload, enable, disable systemd services & view logs |
+| `list_services` | List systemd services filtered by state (running, failed, enabled) |
+| `system_stats` | Get CPU, memory, disk, network, uptime, and process stats |
+| `docker` | Manage Docker containers — list, start, stop, restart, logs, stats, images |
+| `firewall` | Manage UFW rules — status, allow, deny, delete, reset |
 
-## Setup
-
-### 1. Install dependencies
+## 📦 Installation
 
 ```bash
+# Clone the repository
+git clone https://github.com/your-username/vps-mcp-server.git
 cd vps-mcp-server
-npm install
+
+# Install dependencies
+pnpm install
+
+# Build
+pnpm build
 ```
 
-### 2. Configure environment
+## ⚙️ Configuration
+
+Create a `.env` file from the example:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` with your VPS details:
+Set the following environment variables:
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `VPS_HOST` | ✅ | — | Hostname or IP of your VPS |
+| `VPS_USER` | ✅ | — | SSH username |
+| `VPS_KEY_PATH` | ✅ | — | Absolute path to your SSH private key |
+| `VPS_PORT` | ❌ | `22` | SSH port |
+| `VPS_KEY_PASSPHRASE` | ❌ | — | Passphrase for the SSH key (if encrypted) |
+
+**Example `.env`:**
 
 ```env
 VPS_HOST=203.0.113.10
+VPS_USER=deploy
+VPS_KEY_PATH=/Users/you/.ssh/id_ed25519
 VPS_PORT=22
-VPS_USER=root
-VPS_KEY_PATH=~/.ssh/id_rsa
 ```
 
-### 3. Build
+## 🚀 Usage
 
-```bash
-npm run build
-```
+### With Claude Desktop / Gemini CLI / Any MCP Client
 
-### 4. Add to Claude Desktop
-
-Edit your Claude Desktop config file:
-
-**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`  
-**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+Add the server to your MCP client configuration:
 
 ```json
 {
@@ -60,49 +70,160 @@ Edit your Claude Desktop config file:
       "command": "node",
       "args": ["/absolute/path/to/vps-mcp-server/dist/index.js"],
       "env": {
-        "VPS_HOST": "your-server-ip",
-        "VPS_PORT": "22",
-        "VPS_USER": "root",
-        "VPS_KEY_PATH": "/absolute/path/to/.ssh/id_rsa"
+        "VPS_HOST": "203.0.113.10",
+        "VPS_USER": "deploy",
+        "VPS_KEY_PATH": "/Users/you/.ssh/id_ed25519"
       }
     }
   }
 }
 ```
 
-> **Note:** You can provide env vars either in the config above or via the `.env` file. The config approach avoids needing the `.env` file.
-
-### 5. Restart Claude Desktop
-
-Close and reopen Claude Desktop. You should see the VPS tools available.
-
-## Usage Examples
-
-Once connected, you can ask Claude things like:
-
-- *"Check the disk space on my server"*
-- *"Restart the nginx service"*
-- *"Show me the last 100 lines of the nginx error log"*
-- *"List all running Docker containers"*
-- *"What's using the most CPU on my server?"*
-- *"Open port 8080 on the firewall"*
-- *"Read the /etc/nginx/nginx.conf file"*
-- *"Deploy this config file to /etc/myapp/config.yml"*
-
-## Security Notes
-
-- The server connects via SSH key authentication only — no passwords stored.
-- Commands run with the privileges of the SSH user. Use a non-root user with sudo for better security.
-- The SSH connection is reused across tool calls and automatically reconnects if dropped.
-- Consider restricting which commands can be run by modifying the `run_command` tool if exposing to untrusted inputs.
-
-## Development
+### Development Mode
 
 ```bash
-# Run in development mode (no build step)
-npm run dev
-
-# Build for production
-npm run build
-npm start
+pnpm dev
 ```
+
+### Production
+
+```bash
+pnpm build
+pnpm start
+```
+
+## 🛠️ Tools Reference
+
+### `run_command`
+
+Execute a shell command on the VPS.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `command` | `string` | ✅ | — | The shell command to execute |
+| `timeout` | `number` | ❌ | `30000` | Timeout in milliseconds |
+| `working_directory` | `string` | ❌ | — | Directory to run the command in |
+
+**Returns:** JSON with `exit_code`, `stdout`, and `stderr`.
+
+---
+
+### `read_file`
+
+Read the contents of a file on the VPS via SFTP.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `path` | `string` | ✅ | — | Absolute path to the file |
+| `max_lines` | `number` | ❌ | — | Max lines to return (omit for full file) |
+
+---
+
+### `write_file`
+
+Write content to a file on the VPS via SFTP.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `path` | `string` | ✅ | — | Absolute path to the file |
+| `content` | `string` | ✅ | — | Content to write |
+| `create_dirs` | `boolean` | ❌ | `false` | Create parent directories if missing |
+
+---
+
+### `list_directory`
+
+List files and directories at a given path.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `path` | `string` | ❌ | `/` | Directory path to list |
+| `show_hidden` | `boolean` | ❌ | `false` | Include dotfiles |
+| `long_format` | `boolean` | ❌ | `true` | Show permissions, size, date |
+
+---
+
+### `manage_service`
+
+Manage systemd services.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `service` | `string` | ✅ | — | Service name (e.g., `nginx`) |
+| `action` | `enum` | ✅ | — | `start` \| `stop` \| `restart` \| `reload` \| `status` \| `enable` \| `disable` \| `logs` |
+| `log_lines` | `number` | ❌ | `50` | Lines to show (for `logs` action) |
+
+---
+
+### `list_services`
+
+List systemd services filtered by state.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `filter` | `enum` | ❌ | `running` | `all` \| `running` \| `failed` \| `enabled` |
+
+---
+
+### `system_stats`
+
+Get system resource usage.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `include` | `array` | ❌ | `["all"]` | `cpu` \| `memory` \| `disk` \| `network` \| `uptime` \| `processes` \| `all` |
+
+---
+
+### `docker`
+
+Manage Docker containers.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `action` | `enum` | ✅ | — | `ps` \| `start` \| `stop` \| `restart` \| `logs` \| `stats` \| `images` |
+| `container` | `string` | ❌ | — | Container name/ID (required for `start`/`stop`/`restart`/`logs`) |
+| `log_lines` | `number` | ❌ | `50` | Lines to show (for `logs` action) |
+
+---
+
+### `firewall`
+
+Manage UFW firewall rules.
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `action` | `enum` | ✅ | — | `status` \| `allow` \| `deny` \| `delete` \| `reset` |
+| `rule` | `string` | ❌ | — | Rule spec (e.g., `80/tcp`, `443`, `from 10.0.0.1`) |
+
+## 📁 Project Structure
+
+```
+src/
+├── index.ts            # Server bootstrap & lifecycle
+├── ssh.ts              # SSHManager class (connection pooling)
+├── types.ts            # Shared TypeScript types
+├── helpers.ts          # Response helper functions
+└── tools/
+    ├── index.ts         # Tool registration barrel
+    ├── run-command.ts   # Shell command execution
+    ├── read-file.ts     # SFTP file reading
+    ├── write-file.ts    # SFTP file writing
+    ├── list-directory.ts
+    ├── manage-service.ts
+    ├── list-services.ts
+    ├── system-stats.ts
+    ├── docker.ts
+    └── firewall.ts
+```
+
+## 🔒 Security Notes
+
+- The server connects via SSH using **key-based authentication** (no passwords).
+- Commands run with the privileges of the configured SSH user.
+- Service management and firewall tools use `sudo` — ensure your SSH user has appropriate sudoers permissions.
+- The server maintains a persistent SSH connection that is automatically reconnected if dropped.
+
+## 📄 License
+
+MIT

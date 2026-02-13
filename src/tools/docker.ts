@@ -4,24 +4,26 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerDocker(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "docker",
-        "Manage Docker containers (list, start, stop, logs, stats)",
         {
-            action: z
-                .enum(["ps", "start", "stop", "restart", "logs", "stats", "images"])
-                .describe("Docker action to perform"),
-            container: z
-                .string()
-                .optional()
-                .describe(
-                    "Container name or ID (required for start/stop/restart/logs)"
-                ),
-            log_lines: z
-                .number()
-                .optional()
-                .default(50)
-                .describe("Number of log lines (for 'logs' action)"),
+            description: "Manage Docker containers (list, start, stop, logs, stats)",
+            inputSchema: {
+                action: z
+                    .enum(["ps", "start", "stop", "restart", "logs", "stats", "images"])
+                    .describe("Docker action to perform"),
+                container: z
+                    .string()
+                    .optional()
+                    .describe(
+                        "Container name or ID (required for start/stop/restart/logs)"
+                    ),
+                log_lines: z
+                    .number()
+                    .optional()
+                    .default(50)
+                    .describe("Number of log lines (for 'logs' action)"),
+            },
         },
         async ({ action, container, log_lines }) => {
             try {

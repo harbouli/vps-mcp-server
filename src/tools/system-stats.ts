@@ -4,25 +4,28 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerSystemStats(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "system_stats",
-        "Get system resource usage (CPU, RAM, disk, network, uptime)",
         {
-            include: z
-                .array(
-                    z.enum([
-                        "cpu",
-                        "memory",
-                        "disk",
-                        "network",
-                        "uptime",
-                        "processes",
-                        "all",
-                    ])
-                )
-                .optional()
-                .default(["all"])
-                .describe("Which stats to include"),
+            description:
+                "Get system resource usage (CPU, RAM, disk, network, uptime)",
+            inputSchema: {
+                include: z
+                    .array(
+                        z.enum([
+                            "cpu",
+                            "memory",
+                            "disk",
+                            "network",
+                            "uptime",
+                            "processes",
+                            "all",
+                        ])
+                    )
+                    .optional()
+                    .default(["all"])
+                    .describe("Which stats to include"),
+            },
         },
         async ({ include }) => {
             try {

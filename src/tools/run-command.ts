@@ -4,20 +4,22 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerRunCommand(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "run_command",
-        "Execute a shell command on the VPS via SSH",
         {
-            command: z.string().describe("The shell command to execute"),
-            timeout: z
-                .number()
-                .optional()
-                .default(30000)
-                .describe("Timeout in milliseconds (default: 30000)"),
-            working_directory: z
-                .string()
-                .optional()
-                .describe("Directory to run the command in"),
+            description: "Execute a shell command on the VPS via SSH",
+            inputSchema: {
+                command: z.string().describe("The shell command to execute"),
+                timeout: z
+                    .number()
+                    .optional()
+                    .default(30000)
+                    .describe("Timeout in milliseconds (default: 30000)"),
+                working_directory: z
+                    .string()
+                    .optional()
+                    .describe("Directory to run the command in"),
+            },
         },
         async ({ command, timeout, working_directory }) => {
             try {

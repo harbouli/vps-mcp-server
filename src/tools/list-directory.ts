@@ -4,25 +4,27 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerListDirectory(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "list_directory",
-        "List files and directories at a given path on the VPS",
         {
-            path: z
-                .string()
-                .optional()
-                .default("/")
-                .describe("Directory path to list (default: /)"),
-            show_hidden: z
-                .boolean()
-                .optional()
-                .default(false)
-                .describe("Include hidden files (dotfiles)"),
-            long_format: z
-                .boolean()
-                .optional()
-                .default(true)
-                .describe("Show detailed info (permissions, size, date)"),
+            description: "List files and directories at a given path on the VPS",
+            inputSchema: {
+                path: z
+                    .string()
+                    .optional()
+                    .default("/")
+                    .describe("Directory path to list (default: /)"),
+                show_hidden: z
+                    .boolean()
+                    .optional()
+                    .default(false)
+                    .describe("Include hidden files (dotfiles)"),
+                long_format: z
+                    .boolean()
+                    .optional()
+                    .default(true)
+                    .describe("Show detailed info (permissions, size, date)"),
+            },
         },
         async ({ path, show_hidden, long_format }) => {
             try {

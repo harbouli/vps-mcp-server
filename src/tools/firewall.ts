@@ -4,19 +4,21 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerFirewall(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "firewall",
-        "Manage UFW firewall rules (status, allow, deny, delete)",
         {
-            action: z
-                .enum(["status", "allow", "deny", "delete", "reset"])
-                .describe("Firewall action"),
-            rule: z
-                .string()
-                .optional()
-                .describe(
-                    "Rule specification (e.g., '80/tcp', '443', 'from 10.0.0.1')"
-                ),
+            description: "Manage UFW firewall rules (status, allow, deny, delete)",
+            inputSchema: {
+                action: z
+                    .enum(["status", "allow", "deny", "delete", "reset"])
+                    .describe("Firewall action"),
+                rule: z
+                    .string()
+                    .optional()
+                    .describe(
+                        "Rule specification (e.g., '80/tcp', '443', 'from 10.0.0.1')"
+                    ),
+            },
         },
         async ({ action, rule }) => {
             try {

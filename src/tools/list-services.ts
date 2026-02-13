@@ -4,15 +4,17 @@ import { sshManager } from "../ssh.js";
 import { successResult, errorResult } from "../helpers.js";
 
 export function registerListServices(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "list_services",
-        "List all systemd services or filter by state",
         {
-            filter: z
-                .enum(["all", "running", "failed", "enabled"])
-                .optional()
-                .default("running")
-                .describe("Filter services by state"),
+            description: "List all systemd services or filter by state",
+            inputSchema: {
+                filter: z
+                    .enum(["all", "running", "failed", "enabled"])
+                    .optional()
+                    .default("running")
+                    .describe("Filter services by state"),
+            },
         },
         async ({ filter }) => {
             try {
